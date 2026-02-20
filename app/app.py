@@ -42,20 +42,6 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         # Insert playlist button into the bottom layout (after spacer, before clear)
         self.horizontalLayout_2.insertWidget(1, self.pb_playlist)
         
-        # Add quality selector dropdown (replaces the preset dropdown)
-        self.dd_quality = QtWidgets.QComboBox()
-        self.dd_quality.addItems(["Best", "1080p", "720p", "480p", "360p", "Audio Only"])
-        self.dd_quality.setToolTip("Select video quality (or Audio Only for MP3)")
-        self.dd_quality.setMinimumWidth(100)
-        
-        # Hide the preset dropdown and replace it with quality dropdown
-        self.dd_preset.hide()
-        
-        # Replace preset dropdown with quality dropdown in the same position (row 2, column 3)
-        # The grid layout already has: path_label(0), path_input(1), browse_btn(2), preset(3), add_btn(4)
-        # We put quality dropdown in column 3, and move add button to column 4 (it's already there)
-        self.gridLayout.addWidget(self.dd_quality, 2, 3)
-        
         self.te_link.setPlaceholderText(
             "https://www.youtube.com/watch?v=hTWKbfoikeg\n"
             "https://www.youtube.com/watch?v=KQetemT1sWc\n"
@@ -215,7 +201,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
 
     def button_add(self):
         missing = []
-        quality = self.dd_quality.currentText()
+        preset = self.dd_preset.currentText()
         links = self.te_link.toPlainText()
         path = self.le_path.text()
 
@@ -239,7 +225,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
             if not link:
                 continue
             item = QtWidgets.QTreeWidgetItem(
-                self.tw, [link, quality, "-", "", "Queued", "-", "-"]
+                self.tw, [link, preset, "-", "", "Queued", "-", "-"]
             )
             pb = QtWidgets.QProgressBar()
             pb.setStyleSheet("QProgressBar { margin-bottom: 3px; }")
@@ -251,7 +237,7 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
             item.setData(0, ItemRoles.PathRole, path)
 
             self.to_dl[self.index] = DownloadWorker(
-                item, self.config, link, path, quality
+                item, self.config, link, path, preset
             )
             logger.info(f"Queued download ({self.index}) added {link}")
             self.index += 1
@@ -340,18 +326,13 @@ class MainWindow(QtWidgets.QMainWindow, Ui_MainWindow):
         update_ytdlp = self.config["general"].get("update_ytdlp")
         self.config["general"]["update_ytdlp"] = update_ytdlp if update_ytdlp else True
         
-        # Load presets into dropdown (even though we're using quality selector, we need the config)
         self.dd_preset.addItems(self.config["presets"].keys())
-        self.dd_preset.setCurrentIndex(self.config["general"].get("current_preset", 0))
-        
+        self.dd_preset.setCurrentIndex(self.config["general"]["current_preset"])
         self.le_path.setText(self.config["general"]["path"])
         
-        # Load quality setting
-        quality_index = self.config["general"].get("current_quality", 2)  # Default to 720p
-        self.dd_quality.setCurrentIndex(quality_index)
 
     def closeEvent(self, event):
-        self.config["general"]["current_quality"] = self.dd_quality.currentIndex()
+        self.config["general"]["current_preset"] = self.dd_preset.currentIndex()
         self.config["general"]["path"] = self.le_path.text()
         save_toml(ROOT / "config.toml", self.config)
         event.accept()

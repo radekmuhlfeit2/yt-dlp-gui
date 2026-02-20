@@ -1,16 +1,12 @@
 [general]
-current_preset = 0
-current_quality = 2
-path = ""
-# appended to every preset (e.g "--cookies-from-browser firefox")
+current_preset = 3
+path = "C:/Users/admin/Videos"
 global_args = ""
-# automatically update yt-dlp on program startup.
 update_ytdlp = true
+current_quality = 2
 
-# create your own presets or modify existing ones
 [presets]
 best = "-f bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b"
 mp4 = "-f bv*[vcodec^=avc]+ba[ext=m4a]/b"
 mp3 = "--extract-audio --audio-format mp3 --audio-quality 0"
-# uncomment below to add wav preset.
-# wav = "--extract-audio --audio-format wav --audio-quality 0"
+mkv = ["--output", "%(uploader)s/%(playlist)s/%(playlist_index)s - %(title)s.%(ext)s", "-f", "bv[height<=?720]+ba/b", "--restrict-filenames", "--merge-output-format", "mkv"]
